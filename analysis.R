@@ -1,6 +1,5 @@
 # 7COM1079 Group 63 - DS357 hospital services analysis
 # Run from the project folder; CSV files are expected in data/
-# Update introduction and background sections in report
 library(readr)
 library(dplyr)
 library(tidyr)
@@ -9,13 +8,17 @@ library(ggplot2)
 # 1. Import ------------------------------------------------------------
 weekly <- read_csv("data/services_weekly.csv", show_col_types = FALSE)
 
-# 2. Checks and cleaninng check point 
+# 2. Checks and cleaning -----------------------------------------------
 print(dim(weekly))
 print(names(weekly))
 print(colSums(is.na(weekly)))
 print(sum(duplicated(weekly)))
 stopifnot(all(weekly$patients_admitted + weekly$patients_refused ==
                 weekly$patients_request))
+# Every week needs at least one request (avoids dividing by zero)
+stopifnot(all(weekly$patients_request > 0))
+# Each service should have exactly 52 weekly rows
+stopifnot(all(table(weekly$service) == 52))
 
 study <- weekly %>%
   filter(service %in% c("emergency", "surgery")) %>%
@@ -37,6 +40,12 @@ print(test)
 tab <- as.matrix(totals[, c("refused", "admitted")])
 rownames(tab) <- totals$service
 print(chisq.test(tab, correct = FALSE)$expected)
+
+# Contingency table with totals, saved for the report
+contingency <- addmargins(as.table(tab))
+print(contingency)
+dir.create("results", showWarnings = FALSE)
+write.csv(as.data.frame.matrix(contingency), "results/contingency_table.csv")
 h <- 2 * asin(sqrt(totals$prop_refused[1])) - 2 * asin(sqrt(totals$prop_refused[2]))
 cat("Cohen's h:", h, "\n")
 
@@ -46,7 +55,7 @@ print(wilcox.test(refusal_rate ~ service, data = study, exact = FALSE))
 
 # 5. Graphs ----------------------------------------------------------------
 dir.create("figures", showWarnings = FALSE)
-# Add bar chart and histogram of refusal rates
+
 long <- totals %>%
   select(service, admitted, refused) %>%
   pivot_longer(c(admitted, refused), names_to = "outcome", values_to = "n") %>%
@@ -70,7 +79,3 @@ p2 <- ggplot(study, aes(refusal_rate)) +
        x = "Weekly proportion of requests refused", y = "Number of weeks") +
   theme_minimal()
 ggsave("figures/fig2_weekly_hist.png", p2, width = 6, height = 4.5, dpi = 200, bg = "white")
-
-
-
-
