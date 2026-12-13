@@ -45,7 +45,7 @@ print(wilcox.test(refusal_rate ~ service, data = study, exact = FALSE))
 
 # 5. Graphs ----------------------------------------------------------------
 dir.create("figures", showWarnings = FALSE)
-
+# Add bar chart and histogram of refusal rates
 long <- totals %>%
   select(service, admitted, refused) %>%
   pivot_longer(c(admitted, refused), names_to = "outcome", values_to = "n") %>%
