@@ -8,7 +8,7 @@ library(ggplot2)
 # 1. Import ------------------------------------------------------------
 weekly <- read_csv("data/services_weekly.csv", show_col_types = FALSE)
 
-# 2. Checks and cleaning -----------------------------------------------
+# 2. Checks and cleaninng check point 
 print(dim(weekly))
 print(names(weekly))
 print(colSums(is.na(weekly)))
