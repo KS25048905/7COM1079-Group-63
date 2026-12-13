@@ -1,5 +1,6 @@
 # 7COM1079 Group 63 - DS357 hospital services analysis
 # Run from the project folder; CSV files are expected in data/
+# Update introduction and background sections in report
 library(readr)
 library(dplyr)
 library(tidyr)
